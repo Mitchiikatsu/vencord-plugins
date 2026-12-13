@@ -1,0 +1,63 @@
+/* Enter animations in the style of Discord's native Phoenix app.
+   Only opacity and transform animate, so element sizes never change and virtualized lists stay stable.
+   Disabled when Discord's Reduce Motion is on. */
+
+html:not(.reduce-motion) body:not(.reduce-motion) {
+    --vc-sc-ease: cubic-bezier(0.2, 0, 0, 1);
+
+    /* right-click menus pop in */
+    [role="menu"] {
+        animation: vc-sc-pop 150ms var(--vc-sc-ease);
+        transform-origin: top left;
+    }
+
+    /* popouts (profiles, pins, inbox, threads…) rise in */
+    [class*="layerContainer_"] [role="dialog"] {
+        animation: vc-sc-rise 180ms var(--vc-sc-ease);
+    }
+
+    /* tooltips */
+    [class^="tooltip_"], [class*=" tooltip_"] {
+        animation: vc-sc-fade 120ms var(--vc-sc-ease);
+    }
+
+    /* new messages slide up */
+    li[id^="chat-messages-"]:last-of-type {
+        animation: vc-sc-rise 240ms var(--vc-sc-ease);
+    }
+
+    /* switching channels fades the chat in */
+    ol[data-list-id="chat-messages"] {
+        animation: vc-sc-fade 200ms var(--vc-sc-ease);
+    }
+
+    /* soft hover highlights */
+    li[id^="chat-messages-"] > div,
+    [data-list-item-id^="channels___"],
+    [data-list-item-id^="private-channels-"],
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"] {
+        transition: background-color 120ms var(--vc-sc-ease), color 120ms var(--vc-sc-ease);
+    }
+}
+
+@keyframes vc-sc-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(-4px);
+    }
+}
+
+@keyframes vc-sc-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@keyframes vc-sc-fade {
+    from {
+        opacity: 0;
+    }
+}

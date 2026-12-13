@@ -1,0 +1,42 @@
+.vc-airewrite-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.vc-airewrite-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vc-airewrite-label {
+    color: var(--header-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.vc-airewrite-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.vc-airewrite-chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--background-modifier-accent);
+    color: var(--text-normal);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.vc-airewrite-chip:hover {
+    background: var(--background-modifier-hover);
+}
+
+.vc-airewrite-chip-active {
+    background: var(--brand-500);
+    color: var(--white-500);
+}
