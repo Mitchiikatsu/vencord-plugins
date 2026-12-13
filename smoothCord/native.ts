@@ -36,3 +36,19 @@ export function trimMemory(_: IpcMainInvokeEvent) {
 export function getMemoryMB(_: IpcMainInvokeEvent) {
     return Math.round(app.getAppMetrics().reduce((sum, m) => sum + m.memory.workingSetSize, 0) / 1024);
 }
+
+const GPU_PREFS_KEY = "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences";
+
+// Windows picks the GPU per exe path, and every Discord update installs to a new app-x.y.z folder,
+// so a setting made by hand stops applying after the next update. Returns true if it had to be set.
+export function ensureDedicatedGpu(_: IpcMainInvokeEvent) {
+    if (process.platform !== "win32") return false;
+
+    const exe = process.execPath;
+    return new Promise<boolean>(resolve => {
+        execFile("reg.exe", ["query", GPU_PREFS_KEY, "/v", exe], { windowsHide: true }, (_err, stdout) => {
+            if (/GpuPreference=2/.test(stdout ?? "")) return resolve(false);
+            execFile("reg.exe", ["add", GPU_PREFS_KEY, "/v", exe, "/t", "REG_SZ", "/d", "GpuPreference=2;", "/f"], { windowsHide: true }, err => resolve(!err));
+        });
+    });
+}

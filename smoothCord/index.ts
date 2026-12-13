@@ -9,6 +9,7 @@ import { disableStyle, enableStyle, managedStyleRootNode } from "@api/Styles";
 import { createAndAppendStyle } from "@utils/css";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType, PluginNative } from "@utils/types";
+import { showToast } from "@webpack/common";
 
 import animations from "./animations.css?managed";
 import { disableStickerFly, enableStickerFly } from "./stickerFly";
@@ -97,10 +98,40 @@ function applyTransitions() {
     observer.observe(document.head, { childList: true });
 }
 
-function applyBlur() {
-    style ??= createAndAppendStyle("vc-smoothcord", managedStyleRootNode);
+const PERF_RULES = {
     // Background blur behind popups and overlays is one of the most expensive things Chromium draws.
-    style.textContent = settings.store.removeBlur ? "* { backdrop-filter: none !important; }" : "";
+    removeBlur: "* { backdrop-filter: none !important; }",
+    // Looping animations (avatar decorations, profile effects, spinners) keep the GPU drawing frames nobody is looking at.
+    pauseWhenIdle: "html.vc-sc-idle *, html.vc-sc-idle *::before, html.vc-sc-idle *::after { animation-play-state: paused !important; }",
+    // While scrolling, every row passing under the cursor would restyle and repaint its hover state.
+    quietScrolling: "html.vc-sc-scrolling [class*=\"scroller\" i] * { pointer-events: none !important; }"
+} as const;
+
+function applyPerfStyle() {
+    style ??= createAndAppendStyle("vc-smoothcord", managedStyleRootNode);
+    style.textContent = (Object.keys(PERF_RULES) as (keyof typeof PERF_RULES)[])
+        .filter(key => settings.store[key])
+        .map(key => PERF_RULES[key])
+        .join("\n");
+}
+
+const SCROLL_SETTLE_MS = 150;
+let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+
+function endScrolling() {
+    scrollTimer = undefined;
+    document.documentElement.classList.remove("vc-sc-scrolling");
+}
+
+function onScrollActivity() {
+    if (scrollTimer) clearTimeout(scrollTimer);
+    else document.documentElement.classList.add("vc-sc-scrolling");
+    scrollTimer = setTimeout(endScrolling, SCROLL_SETTLE_MS);
+}
+
+async function applyGpu() {
+    if (!settings.store.preferDedicatedGpu || !await Native?.ensureDedicatedGpu()) return;
+    showToast({ text: "SmoothCord: Discord will use your dedicated GPU after you fully restart it", variant: "success" });
 }
 
 const TRIM_AFTER_MS = 60_000;
@@ -114,11 +145,13 @@ async function trimNow() {
 }
 
 function onBackground() {
+    document.documentElement.classList.add("vc-sc-idle");
     clearTimeout(trimTimer);
     if (settings.store.trimInBackground) trimTimer = setTimeout(trimNow, TRIM_AFTER_MS);
 }
 
 function onForeground() {
+    document.documentElement.classList.remove("vc-sc-idle");
     clearTimeout(trimTimer);
     trimTimer = undefined;
 }
@@ -134,7 +167,6 @@ function applyAnimations() {
         enableStickerFly();
     } else {
         disableStyle(animations);
-        disableStickerFly();
         disableStickerFly();
     }
 }
@@ -166,7 +198,7 @@ const settings = definePluginSettings({
     },
     phoenixAnimations: {
         type: OptionType.BOOLEAN,
-        description: "Add smooth animations: stickers fly into the chat, menus pop in, popouts and new messages slide up, channels fade in, hovers glide (follows Discord's Reduce Motion setting)",
+        description: "Add spring animations: stickers fly into the chat, menus cascade in, popouts float into focus, new messages, channel and member lists glide in, buttons and server icons give when pressed (follows Discord's Reduce Motion setting)",
         default: true,
         onChange: applyAnimations
     },
@@ -174,7 +206,25 @@ const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Turn off background blur behind popups and overlays (saves a lot of GPU work)",
         default: true,
-        onChange: applyBlur
+        onChange: applyPerfStyle
+    },
+    pauseWhenIdle: {
+        type: OptionType.BOOLEAN,
+        description: "Pause looping animations (avatar decorations, profile effects, spinners) while Discord isn't the focused window",
+        default: true,
+        onChange: applyPerfStyle
+    },
+    quietScrolling: {
+        type: OptionType.BOOLEAN,
+        description: "Skip hover effects while you're scrolling, so scrolling through chats and lists stays smooth",
+        default: true,
+        onChange: applyPerfStyle
+    },
+    preferDedicatedGpu: {
+        type: OptionType.BOOLEAN,
+        description: "Make Windows run Discord on your dedicated graphics card on laptops with two GPUs, and keep it that way after Discord updates (uses more battery, needs a full restart)",
+        default: true,
+        onChange: applyGpu
     },
     trimInBackground: {
         type: OptionType.BOOLEAN,
@@ -192,16 +242,19 @@ const settings = definePluginSettings({
 
 export default definePlugin({
     name: "SmoothCord",
-    description: "Makes the Discord app feel snappier and lighter: native-style transitions, no costly background blur, and less RAM while it's in the background.",
+    description: "Makes the Discord app feel smooth and light: spring animations, native-style transitions, smoother scrolling, the dedicated GPU, and less CPU and RAM while it's in the background.",
     authors: [{ name: "Mitchikatsu", id: 0n }],
     tags: ["Appearance", "Utility"],
     settings,
 
     start() {
         applyTransitions();
-        applyBlur();
+        applyPerfStyle();
         applyAnimations();
         applyThrottling();
+        applyGpu();
+        document.addEventListener("wheel", onScrollActivity, { capture: true, passive: true });
+        document.addEventListener("scroll", onScrollActivity, { capture: true, passive: true });
         window.addEventListener("blur", onBackground);
         window.addEventListener("focus", onForeground);
         document.addEventListener("visibilitychange", onVisibility);
@@ -220,6 +273,11 @@ export default definePlugin({
         window.removeEventListener("blur", onBackground);
         window.removeEventListener("focus", onForeground);
         document.removeEventListener("visibilitychange", onVisibility);
+        document.removeEventListener("wheel", onScrollActivity, { capture: true });
+        document.removeEventListener("scroll", onScrollActivity, { capture: true });
+        clearTimeout(scrollTimer);
+        endScrolling();
+        disableStickerFly();
         onForeground();
     }
 });

@@ -65,6 +65,36 @@ html:not(.reduce-motion) body:not(.reduce-motion) {
             vc-sc-drift-in 320ms var(--vc-sc-ease);
     }
 
+    /* switching servers: the channel list slides in */
+    [class*="sidebarList_"] nav {
+        animation:
+            vc-sc-fade-in 200ms var(--vc-sc-ease),
+            vc-sc-slide-right 340ms var(--vc-sc-spring);
+    }
+
+    /* member list glides in from the right */
+    [class*="membersWrap_"] {
+        animation:
+            vc-sc-fade-in 220ms var(--vc-sc-ease),
+            vc-sc-slide-left 380ms var(--vc-sc-spring);
+    }
+
+    /* attachments you add to a message pop into the composer */
+    [class^="upload_"], [class*=" upload_"] {
+        animation:
+            vc-sc-fade-in 160ms var(--vc-sc-ease),
+            vc-sc-badge-pop 380ms var(--vc-sc-bounce);
+    }
+
+    /* server icons give when pressed */
+    [data-list-item-id^="guildsnav___"] {
+        transition: scale 220ms var(--vc-sc-bounce);
+    }
+
+    [data-list-item-id^="guildsnav___"]:active {
+        scale: 0.92;
+    }
+
     /* unread and mention badges pop */
     [class^="numberBadge_"], [class*=" numberBadge_"] {
         animation: vc-sc-badge-pop 420ms var(--vc-sc-bounce);
@@ -123,6 +153,14 @@ html:not(.reduce-motion) body:not(.reduce-motion) {
 
 @keyframes vc-sc-drift-in {
     from { transform: translateY(6px); }
+}
+
+@keyframes vc-sc-slide-right {
+    from { transform: translateX(-10px); }
+}
+
+@keyframes vc-sc-slide-left {
+    from { transform: translateX(14px); }
 }
 
 @keyframes vc-sc-badge-pop {

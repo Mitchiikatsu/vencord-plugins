@@ -9,7 +9,7 @@ These started as fixes for my own Discord. Somewhere along the way they got good
 | Plugin | What it does |
 | --- | --- |
 | **QuickClips** | Save any message, link or media as a reusable clip. Paste clips with a trigger word or the picker, jump back to the original message, and screenshot single messages or whole ranges of a chat. |
-| **SmoothCord** | Makes the desktop app feel smoother and lighter: native-style easing on every transition, spring animations with blur-in popups and cascading menus, stickers that fly into the chat, no costly background blur, and RAM trimming while Discord is in the background. |
+| **SmoothCord** | Makes the desktop app feel smooth and light: spring animations with blur-in popups, cascading menus and stickers that fly into the chat, native-style easing, smoother scrolling, the dedicated GPU on dual-GPU laptops, and less CPU and RAM while Discord is in the background. |
 | **FakeTyping** | A chat bar button that keeps showing "is typing…" in a channel until you turn it off, and shows your own indicator so you see what others see. |
 | **AIRewrite** | A chat bar button that rewrites your message with AI (Groq) from your own instruction or a preset like "More formal" or "Funnier". Needs your own free Groq API key. |
 
