@@ -85,7 +85,11 @@ function applyTransitions() {
     if (!settings.store.snappyTransitions) return;
 
     const max = settings.store.transitionMs / 1000;
-    for (const sheet of document.styleSheets) shortenRules(sheet, max, settings.store.phoenixEasing);
+    for (const sheet of document.styleSheets) {
+        // leave Vencord's own styles alone, including our springy animations
+        if (sheet.ownerNode && managedStyleRootNode.contains(sheet.ownerNode)) continue;
+        shortenRules(sheet, max, settings.store.phoenixEasing);
+    }
     logger.info(`Shortened ${originals.size} transition rules to at most ${settings.store.transitionMs} ms`);
 
     // Discord loads more CSS as you open new parts of the app.

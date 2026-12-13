@@ -79,12 +79,18 @@ function onClick(e: MouseEvent) {
     const dx = form.left + AVATAR_GUTTER - from.left;
     const dy = form.top - CHAT_STICKER_SIZE - 12 - from.top;
 
+    const at = (x: number, y: number, s: number, rotate = 0) => `translate(${x}px, ${y}px) scale(${s}) rotate(${rotate}deg)`;
+
+    // lift off, arc over with a little tilt, squash on landing, settle, then hand over to the real message
     flyer.animate([
-        { transform: "translate(0, 0) scale(1)", opacity: 1 },
-        { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - 70}px) scale(${1 + (scale - 1) * 0.5}) rotate(-4deg)`, offset: 0.45 },
-        { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 1, offset: 0.85 },
-        { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 0 }
-    ], { duration: 520, easing: "cubic-bezier(0.2, 0, 0, 1)" }).onfinish = () => flyer.remove();
+        { transform: at(0, 0, 1), opacity: 1, filter: "drop-shadow(0 0 0 transparent)" },
+        { transform: at(0, -6, 1.08), offset: 0.12, filter: "drop-shadow(0 8px 12px rgb(0 0 0 / 0.35))" },
+        { transform: at(dx * 0.45, dy * 0.45 - 80, 1 + (scale - 1) * 0.55, -6), offset: 0.45, filter: "drop-shadow(0 16px 20px rgb(0 0 0 / 0.3))" },
+        { transform: at(dx, dy, scale * 1.06, 2), offset: 0.72, easing: "ease-out" },
+        { transform: at(dx, dy + 3, scale * 0.97), offset: 0.8, easing: "ease-in-out" },
+        { transform: at(dx, dy, scale), opacity: 1, offset: 0.9, filter: "drop-shadow(0 0 0 transparent)" },
+        { transform: at(dx, dy, scale), opacity: 0 }
+    ], { duration: 680, easing: "cubic-bezier(0.2, 0, 0, 1)" }).onfinish = () => flyer.remove();
 }
 
 export function enableStickerFly() {
