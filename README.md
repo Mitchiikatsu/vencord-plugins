@@ -1,6 +1,8 @@
 # Vencord Plugins
 
-<!-- DESCRIPTION: replace this line with your own description -->
+**Built for one user. Shared with a few.**
+
+These started as fixes for my own Discord. Somewhere along the way they got good enough to share.
 
 ## Plugins
 
